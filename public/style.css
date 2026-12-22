@@ -60,7 +60,9 @@ textarea{height:105px;resize:vertical}
 @media(max-width:1050px){nav{gap:2%}#links,#account{gap:15px}nav{font-size:14px}.hero p{font-size:16px}}
 @media(max-width:900px){nav{flex-wrap:wrap;height:auto;padding:15px 0;justify-content:space-between;gap:16px}#links{order:3}#links a{padding:8px 0}.search{order:4;width:45%}.grid{grid-template-columns:repeat(4,1fr)}.row .book:nth-child(n+5){display:none}}
 @media(max-width:600px){.logo{font-size:23px;gap:4px}.logo svg{width:29px}#account{gap:10px;overflow-wrap:anywhere}.primary{padding:11px 15px}#links{width:100%;justify-content:space-around}.search{width:100%}nav{gap:10px}main{padding-top:18px}.hero{flex-direction:column;text-align:center;padding:28px 16px}.hero img{width:95%;margin-top:23px}.hero p{margin:15px 0}.grid{grid-template-columns:repeat(2,1fr);column-gap:6%}.row .book:nth-child(n+3){display:none}h2{font-size:24px}.heading{gap:5px;flex-wrap:wrap}.heading a:not(.primary){margin-right:3px;font-size:13px}.circle{width:31px;height:31px}}
-#theme{flex:none;font:24px/1 Georgia;padding:0}
+#theme{flex:none;font:bold 14px Arial;padding:11px 14px;border-radius:30px;background:#17283a;color:#fff8e9}
+[data-theme=dark] #theme{background:#fff1ce;color:#17283a}
+#theme:hover{box-shadow:0 0 0 2px var(--orange)}
 nav{gap:2%}
 .search{min-width:0}
 .identity,.stats,.person{display:flex;align-items:center;gap:16px}
@@ -89,3 +91,5 @@ nav{gap:2%}
 @media(max-width:1050px){.search{width:21%}}
 @media(max-width:900px){.search{width:40%}#theme{margin-left:auto}nav{gap:12px}}
 @media(max-width:600px){.search{width:100%}nav{gap:9px}.reader,.person{padding:16px}.identity,.stats{gap:12px}#theme{width:30px;height:30px;font-size:20px}.logo{font-size:21px}#account{font-size:13px}#account .primary{padding:10px 12px}.stats{font-size:14px}}
+@media(max-width:1100px){nav{flex-wrap:wrap;height:auto;padding:12px 0;gap:12px}#links{order:3}#links a{padding:8px 0}.search{order:4;width:42%}#theme{margin-left:auto}}
+@media(max-width:680px){#links{width:100%;justify-content:space-around}.search{width:auto;flex:1}#theme{order:5;width:auto;height:42px;font-size:14px;margin:0}nav{gap:10px}}

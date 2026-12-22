@@ -4,7 +4,14 @@ function applyTheme(mode){
  const dark=mode==='dark'
  themeButton.title='Switch to '+(dark?'light':'dark')+' mode'
  themeButton.setAttribute('aria-label',themeButton.title)
- themeButton.textContent=dark?'☀':'☾'
+ themeButton.textContent=dark?'☀ Light mode':'☾ Dark mode'
+}
+const themeLink=new URL(location.href)
+const requestedTheme=themeLink.searchParams.get('theme')
+if(['dark','light'].includes(requestedTheme)){
+ localStorage.setItem('readrates.theme',requestedTheme)
+ themeLink.searchParams.delete('theme')
+ history.replaceState(null,'',themeLink)
 }
 applyTheme(localStorage.getItem('readrates.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))
 themeButton.onclick=()=>{
