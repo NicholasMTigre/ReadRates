@@ -131,7 +131,7 @@ async function run(){
  await submit()
  await p.reload()
  await phone('Saved profile','article')
- check('Review and escaping','Reload after saving markup as text',review,await el('.text').textContent())
+ check('Review and escaping','Reload after saving markup as text',review,await el('article .text').textContent())
  check('Rating persistence','Reload and count stars','★★★★',await el('article .stars').textContent())
  await click('[href="#reviews"]')
  await phone('Reviews','article')
