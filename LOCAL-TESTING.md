@@ -1,0 +1,81 @@
+# ReadRates test results
+
+Target http://127.0.0.1:8128  
+Run 2026-12-22T17:46:17.043Z  
+Local verification only. Deployment still requires a separate run.
+
+71 of 71 checks passed.
+
+| ID | Item under test | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|
+| RR-01 | GET / | Request path directly | 200 | 200 | Pass |
+| RR-02 | GET /app.js | Request path directly | 200 | 200 | Pass |
+| RR-03 | GET /style.css | Request path directly | 200 | 200 | Pass |
+| RR-04 | GET /cat.png | Request path directly | 200 | 200 | Pass |
+| RR-05 | GET /3.jpg | Request path directly | 200 | 200 | Pass |
+| RR-06 | GET /missing.jpg | Request path directly | 404 | 404 | Pass |
+| RR-07 | GET /unknown | Request path directly | 404 | 404 | Pass |
+| RR-08 | GET /server.py | Request path directly | 404 | 404 | Pass |
+| RR-09 | POST /state | Load catalog without a session | HTTP 200 | HTTP 200 | Pass |
+| RR-10 | POST /state | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-11 | POST /signup | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-12 | POST /login | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-13 | POST /logout | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-14 | POST /save | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-15 | POST /remove | Send a JSON array instead of an object | HTTP 400 | HTTP 400 | Pass |
+| RR-16 | POST /save | Save a rating while signed out | HTTP 400 | HTTP 400 | Pass |
+| RR-17 | POST /remove | Remove a book while signed out | HTTP 400 | HTTP 400 | Pass |
+| RR-18 | Discover | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-19 | Featured carousel | Advance and return | true | true | Pass |
+| RR-20 | Search | Enter Frank Herbert and count up to two matches | 1 | 1 | Pass |
+| RR-21 | Search | Enter Dune and count up to two matches | 1 | 1 | Pass |
+| RR-22 | Search | Enter qa1797961573188 and count up to two matches | 0 | 0 | Pass |
+| RR-23 | Search | Enter empty text and count up to two matches | 2 | 2 | Pass |
+| RR-24 | Search results | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-25 | Book details | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-26 | POST /signup | Use invalid username a! | HTTP 400 | HTTP 400 | Pass |
+| RR-27 | POST /signup | Use a five-character password | HTTP 400 | HTTP 400 | Pass |
+| RR-28 | signup | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-29 | signup inputs | Check invalid username and short password | 2 | 2 | Pass |
+| RR-30 | POST /signup | Submit valid username and password | 200 | 200 | Pass |
+| RR-31 | POST /signup | Register same name twice | HTTP 409 | HTTP 409 | Pass |
+| RR-32 | POST /logout | End authenticated session | HTTP 200 | HTTP 200 | Pass |
+| RR-33 | Logout | Inspect returned current user | null | null | Pass |
+| RR-34 | POST /login | Use invalid username a! | HTTP 400 | HTTP 400 | Pass |
+| RR-35 | POST /login | Use a five-character password | HTTP 400 | HTTP 400 | Pass |
+| RR-36 | login | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-37 | login inputs | Check invalid username and short password | 2 | 2 | Pass |
+| RR-38 | Login | Submit incorrect password | 400 | 400 | Pass |
+| RR-39 | POST /login | Submit valid username and password | 200 | 200 | Pass |
+| RR-40 | Books | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-41 | Add book | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-42 | Title and author | Check empty required fields | 2 | 2 | Pass |
+| RR-43 | POST /save | Send title = spaces | HTTP 400 | HTTP 400 | Pass |
+| RR-44 | POST /save | Send author = spaces | HTTP 400 | HTTP 400 | Pass |
+| RR-45 | POST /save | Send title = 151 characters | HTTP 400 | HTTP 400 | Pass |
+| RR-46 | POST /save | Send author = 121 characters | HTTP 400 | HTTP 400 | Pass |
+| RR-47 | POST /save | Send rating = 6 | HTTP 400 | HTTP 400 | Pass |
+| RR-48 | POST /save | Send rating = 2.5 | HTTP 400 | HTTP 400 | Pass |
+| RR-49 | POST /save | Send review = 3001 characters | HTTP 400 | HTTP 400 | Pass |
+| RR-50 | POST /save | Send book = 999999999 | HTTP 400 | HTTP 400 | Pass |
+| RR-51 | POST /save | Submit title and author with no stars or review | 200 | 200 | Pass |
+| RR-52 | Profile | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-53 | Duplicate prevention | Compare profile book ID with existing Dune | edit(4) | edit(4) | Pass |
+| RR-54 | Edit entry | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-55 | Edit review | Save four stars and review text | 200 | 200 | Pass |
+| RR-56 | Persistence | Reload profile and read review | Great world-building. | Great world-building. | Pass |
+| RR-57 | Rating | Inspect profile stars after reload | ★★★★ | ★★★★ | Pass |
+| RR-58 | Reviews | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-59 | Public profile | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
+| RR-60 | POST /signup | Create second reader | HTTP 200 | HTTP 200 | Pass |
+| RR-61 | POST /remove | Try removing first reader’s entry as second reader | HTTP 400 | HTTP 400 | Pass |
+| RR-62 | POST /save | Rate same book as second reader | HTTP 200 | HTTP 200 | Pass |
+| RR-63 | Separate profiles | Count independent test ratings | 2 | 2 | Pass |
+| RR-64 | Average rating | Search Dune and compare with arithmetic mean | 3.0 | 3.0 | Pass |
+| RR-65 | POST /remove | Remove second rating | HTTP 200 | HTTP 200 | Pass |
+| RR-66 | POST /logout | Sign out second reader | HTTP 200 | HTTP 200 | Pass |
+| RR-67 | POST /remove | Use nonnumeric book ID | HTTP 400 | HTTP 400 | Pass |
+| RR-68 | POST /remove | Remove own reading entry | HTTP 200 | HTTP 200 | Pass |
+| RR-69 | Removal | Look for deleted entry | false | false | Pass |
+| RR-70 | POST /remove | Repeat removal of missing entry | HTTP 400 | HTTP 400 | Pass |
+| RR-71 | POST /logout | Sign out first reader | HTTP 200 | HTTP 200 | Pass |

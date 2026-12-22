@@ -1,0 +1,5 @@
+*.sqlite*
+screen.png
+node_modules/
+.env
+__pycache__/

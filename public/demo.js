@@ -1,0 +1,54 @@
+// Static GitHub Pages edition. Data belongs to this browser profile.
+const key='ReadRates.demo.v1'
+async function digest(password,salt){
+ const bytes=new TextEncoder()
+ const material=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveBits'])
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes.encode(salt),iterations:600000},material,256)
+ return btoa(String.fromCharCode(...new Uint8Array(bits)))
+}
+export async function demo(route,d){
+ return navigator.locks.request(key,async()=>{
+ const db=JSON.parse(localStorage.getItem(key))||{books:await (await fetch('catalog.json')).json(),logs:[],accounts:[]}
+ let me=sessionStorage.getItem(key)
+ if(!db.accounts.some(a=>a.name===me))me=null
+ const field=(k,max)=>{
+ const v=d[k]?.trim()
+ if(!v||v.length>max)throw Error('Check your '+k)
+ return v
+ }
+ if(route==='signup'||route==='login'){
+ const name=field('username',24)
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(name)||!d.password.trim()||d.password.length<8||d.password.length>256)throw Error('Check your username and password.')
+ let user=db.accounts.find(a=>a.name.toLowerCase()===name.toLowerCase())
+ if(route==='signup'){
+ if(user)throw Error('That username is taken.')
+ const salt=crypto.randomUUID()
+ user={name,salt,hash:await digest(d.password,salt)}
+ db.accounts.push(user)
+ }else if(!user||user.hash!==await digest(d.password,user.salt))throw Error('Incorrect username or password.')
+ me=user.name
+ }else if(route==='logout')me=null
+ else if(route==='save'||route==='remove'){
+ if(!me)throw Error('Please sign in again.')
+ let book=Number(d.book)
+ if(route==='save'&&book===0){
+ const title=field('title',150),author=field('author',120)
+ const match=db.books.find(b=>b.title.toLowerCase()===title.toLowerCase()&&b.author.toLowerCase()===author.toLowerCase())
+ book=match?.id||db.books.length+1
+ if(!match)db.books.push({id:book,title,author})
+ }
+ if(!db.books.some(b=>b.id===book))throw Error('Unknown book')
+ const logs=db.logs.filter(l=>l.name!==me||l.book!==book)
+ if(route==='save'){
+ const rating=Number(d.rating),review=d.review.trim()
+ if(!Number.isInteger(rating)||rating<0||rating>5||review.length>3000)throw Error('Check your rating and review.')
+ logs.unshift({book,rating,review,name:me,updated:Date.now()/1000})
+ }else if(logs.length===db.logs.length)throw Error('No matching reading entry')
+ db.logs=logs
+ }
+ localStorage.setItem(key,JSON.stringify(db))
+ if(me)sessionStorage.setItem(key,me)
+ else sessionStorage.removeItem(key)
+ return {me,books:db.books,logs:db.logs,users:db.accounts.map(a=>a.name)}
+ })
+}

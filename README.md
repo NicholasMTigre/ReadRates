@@ -1,1 +1,30 @@
-# ReadRates
+﻿# ReadRates
+
+GitHub repository — https://github.com/NicholasMTigre/ReadRates  
+Deployed application — https://nicholasmtigre.github.io/ReadRates/
+
+Group member — NicholasMTigre ([individual report](reports/NicholasMTigre.md))
+
+ReadRates is a reading diary with profiles, book search, custom books, star ratings, recent reads and editable public reviews.
+
+## Run locally
+
+1. Install Python 3.10 or newer and clone this repository.
+2. Open a terminal in ReadRates and run `python server.py` (Windows also supports `py server.py` or double-clicking Start ReadRates.cmd).
+3. Visit http://127.0.0.1:8000 and select Sign up. Choose a username of 3–24 letters, numbers or underscores and a password of at least eight characters.
+4. Open Books to choose a title or add your own. Save a rating or review to display it on your profile.
+5. Press Ctrl+C to stop. The database persists in readrates.sqlite. No Python dependencies are required.
+
+## Hosting
+
+GitHub Pages serves the browser demo in public/. Use demo credentials only. Profiles and reviews persist in local storage in that browser. Signing in applies to the current tab. Clearing site data removes demo accounts. The demo is for evaluation and provides no server-side authentication.
+
+The Python edition shares data across clients of the same server. For a hosted instance, configure HOST_BIND=0.0.0.0, PORT, READRATES_DB on persistent storage and SECURE_COOKIE=1 behind HTTPS. The built-in HTTP server is for development. Use a production server for public accounts.
+
+## Verification
+
+Install Node.js and run `npm install --no-save playwright`. Tests default to Microsoft Edge. For Chromium run `npx playwright install chromium` and set BROWSER_CHANNEL=chromium.
+
+- `node verify.cjs` starts a separate Python instance on port 8128 and writes [local results](LOCAL-TESTING.md). Set PYTHON to the Python executable if needed.
+- `node pages-test.cjs` verifies the live browser demo in a fresh browser context and writes [deployment results](TESTING.md).
+- `node verify.cjs https://your-python-host.example` targets a dedicated Python test deployment and writes TESTING.md. This creates two test accounts. Run only on a test instance you control.
