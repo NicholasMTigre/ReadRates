@@ -69,6 +69,8 @@ class Handler(SimpleHTTPRequestHandler):
             return v.strip() if key!='password' else v
         sid=SimpleCookie(self.headers.get('Cookie','')).get('sid')
         token=sid.value if sid else ''
+        if self.path not in ('/state',):
+            q('BEGIN IMMEDIATE')
         session=q('SELECT name FROM sessions WHERE token=? AND expires>?',(token,time.time())).fetchone()
         me=session[0] if session else None
         if self.path in ('/signup','/login'):
@@ -88,6 +90,34 @@ class Handler(SimpleHTTPRequestHandler):
             self.cookie=secrets.token_urlsafe()
             q('INSERT INTO sessions VALUES(?,?,?)',(self.cookie,name,time.time()+2592000))
             me=name
+        elif self.path in ('/username','/password'):
+            if not me:
+                raise ValueError('Please sign in again.')
+            user=q('SELECT * FROM users WHERE name=?',(me,)).fetchone()
+            current=field('password',256)
+            digest=hashlib.pbkdf2_hmac('sha256',current.encode(),user['salt'],600000)
+            if not secrets.compare_digest(user['digest'],digest):
+                raise ValueError('Incorrect current password.')
+            if self.path=='/username':
+                name=field('username',24)
+                if not re.fullmatch('[a-zA-Z0-9_]{3,24}',name):
+                    raise ValueError('Use 3–24 letters, numbers or underscores.')
+                for table,column in [('users','name'),('logs','name'),('bios','name'),
+                                     ('sessions','name'),('follows','reader'),('follows','target')]:
+                    q(f'UPDATE {table} SET {column}=? WHERE {column}=?',(name,me))
+                me=name
+            else:
+                new=d.get('newPassword')
+                if not isinstance(new,str) or not new.strip() or not 8<=len(new)<=256 or new==current:
+                    raise ValueError('Choose a different password of 8–256 characters.')
+                if new!=d.get('confirm'):
+                    raise ValueError('Passwords do not match.')
+                salt=secrets.token_bytes(16)
+                digest=hashlib.pbkdf2_hmac('sha256',new.encode(),salt,600000)
+                q('UPDATE users SET salt=?,digest=? WHERE name=?',(salt,digest,me))
+                q('DELETE FROM sessions WHERE name=?',(me,))
+                self.cookie=secrets.token_urlsafe()
+                q('INSERT INTO sessions VALUES(?,?,?)',(self.cookie,me,time.time()+2592000))
         elif self.path=='/logout':
             q('DELETE FROM sessions WHERE token=?',(token,))
             self.cookie=''

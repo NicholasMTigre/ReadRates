@@ -7,12 +7,12 @@ const btn=(text,fn,cls='primary')=>'<button class="'+cls+'" onclick="'+fn+'">'+t
 function cover(b){
  const remote=/^ol:[1-9]\d{0,11}$/.test(b.cover)
  const src=remote?'https://covers.openlibrary.org/b/id/'+b.cover.slice(3)+'-M.jpg?default=false':Number.isInteger(b.cover)?b.cover+'.jpg':''
- return src?'<img class="cover" referrerpolicy="no-referrer" alt="'+esc(b.title)+'" onerror="missingCover(this)" src="'+src+'">':'<div class="cover custom">'+esc(b.title)+'</div>'
+ return src?'<img class="cover" loading="lazy" referrerpolicy="no-referrer" alt="'+esc(b.title)+'" onerror="missingCover(this)" src="'+src+'">':'<div class="cover custom">'+esc(b.title)+'</div>'
 }
 const stars=n=>'<span class="stars">'+'★'.repeat(n)+'</span>'
 async function api(path,data={}){
  if(location.hostname.endsWith('.github.io')){
- state=await (await import('./demo.js')).demo(path,data)
+ state=await (await import('./demo.js?v=pages1')).demo(path,data)
  return
  }
  const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
@@ -38,12 +38,19 @@ function turn(n){
  render()
 }
 function render(){
- const {me,books,logs}=state, [page,user]=(location.hash.slice(1)||'home').split('/'), q=search.value.trim().toLowerCase()
+ if(!state)return
+ const {me,books,logs}=state, [page,user]=(location.hash.slice(1)||defaultPage).split('/'), q=search.value.trim().toLowerCase()
+ const current=q?'books':page
+ document.title=({home:'Discover',library:'My Library',books:'Books',reviews:'Reviews',readers:'Readers',settings:'Settings',user:'Profile'}[current]||'Discover')+' · ReadRates'
  $('#account').innerHTML=me?profile(me)+btn('Sign out','logout()','plain'):btn('Sign in','auth(false)','plain')+btn('Sign up','auth(true)')
- document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(q?'books':page)))
+ document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+current||a.getAttribute('href')===current+'.html'))
  if(q||page==='books'){
- main.innerHTML='<div class="heading"><h2>'+(q?'Suggested books':'All books')+'</h2>'+btn('+ Add a book','edit(0)')+'</div>'+(q?'<section id="matches"></section>':grid(books))
+ main.innerHTML='<div class="heading"><h2>'+(q?'Search results':'Explore books')+'</h2>'+btn('+ Add a book','edit(0)')+'</div>'+(q?'<section id="matches"></section>':browseBooks())
  if(q)runSearch(q)
+ }else if(page==='settings'){
+ settingsPage()
+ }else if(page==='library'){
+ libraryPage()
  }else if(page==='reviews'){
  main.innerHTML='<h2>Recent reviews</h2>'+reviews(logs)
  }else if(page==='readers'){
@@ -100,6 +107,7 @@ function edit(id){
  if(id<0){
   $('[name=book]').value=0
   for(const key of ['title','author','cover']){
+   if(!b[key])continue
    const input=document.createElement('input')
    input.type='hidden';input.name=key;input.value=b[key]
    $('form').append(input)
@@ -108,9 +116,9 @@ function edit(id){
  rate(mine?.rating||0)
  document.querySelectorAll('form article button').forEach(button=>{button.type='button';button.disabled=true})
 }
-search.oninput=render
+search.oninput=()=>{searchMode='auto';render()}
 window.onhashchange=()=>{modal.close();search.value='';if(state)render();scrollTo(0,0)}
-window.addEventListener('focus',async()=>{if(state&&!modal.open){await api('state');render()}})
+window.addEventListener('focus',async()=>{if(state&&!modal.open){await api('state');if(!modal.open)render()}})
 document.addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash&&e.target.closest('a')){modal.close();search.value='';render()}})
 if(location.hostname.endsWith('.github.io'))document.querySelector('header').insertAdjacentHTML('afterend','<aside style="text-align:center;padding:8px;background:#f7efdd;font-size:14px">Browser demo · Data stays in this browser. Use a demo password.</aside>')
 api('state').then(render).catch(()=>main.textContent='Could not load books. Refresh to retry.')

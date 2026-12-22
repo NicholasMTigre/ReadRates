@@ -11,7 +11,7 @@ export async function demo(route,d){
  const db=JSON.parse(localStorage.getItem(key))||{books:await (await fetch('catalog.json')).json(),logs:[],accounts:[]}
  let me=sessionStorage.getItem(key)
  db.follows??=[]
- if(!db.accounts.some(a=>a.name===me))me=null
+ if(!db.accounts.some(a=>a.name===me&&(!a.version||a.version===sessionStorage.getItem(key+'.version'))))me=null
  const field=(k,max)=>{
  const v=d[k]?.trim()
  if(!v||v.length>max)throw Error('Check your '+k)
@@ -28,6 +28,25 @@ export async function demo(route,d){
  db.accounts.push(user)
  }else if(!user||user.hash!==await digest(d.password,user.salt))throw Error('Incorrect username or password.')
  me=user.name
+ }else if(route==='username'||route==='password'){
+ const user=db.accounts.find(a=>a.name===me)
+ if(!user)throw Error('Please sign in again.')
+ if(user.hash!==await digest(d.password,user.salt))throw Error('Incorrect current password.')
+ if(route==='username'){
+ const name=field('username',24)
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(name))throw Error('Use 3–24 letters, numbers or underscores.')
+ if(db.accounts.some(a=>a!==user&&a.name.toLowerCase()===name.toLowerCase()))throw Error('That username is taken.')
+ db.logs.forEach(l=>{if(l.name===me)l.name=name})
+ db.follows=db.follows.map(pair=>pair.map(n=>n===me?name:n))
+ user.name=me=name
+ }else{
+ const next=d.newPassword
+ if(!next?.trim()||next.length<8||next.length>256||next===d.password)throw Error('Choose a different password of 8–256 characters.')
+ if(next!==d.confirm)throw Error('Passwords do not match.')
+ user.salt=crypto.randomUUID()
+ user.hash=await digest(next,user.salt)
+ }
+ user.version=crypto.randomUUID()
  }else if(route==='logout')me=null
  else if(['bio','follow','unfollow'].includes(route)){
  if(!me)throw Error('Please sign in again.')
@@ -61,7 +80,11 @@ export async function demo(route,d){
  db.logs=logs
  }
  localStorage.setItem(key,JSON.stringify(db))
- if(me)sessionStorage.setItem(key,me)
+ if(me){
+ const user=db.accounts.find(a=>a.name===me)
+ sessionStorage.setItem(key+'.version',user.version||'')
+ sessionStorage.setItem(key,me)
+ }
  else sessionStorage.removeItem(key)
  return {me,books:db.books,logs:db.logs,users:db.accounts.map(a=>a.name),
  follows:db.follows,bios:Object.fromEntries(db.accounts.map(a=>[a.name,a.bio||'']))}

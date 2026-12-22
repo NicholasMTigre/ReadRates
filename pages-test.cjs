@@ -196,9 +196,24 @@ async function run(){
  await p.waitForSelector('main .book')
  check('Author','Reload saved book and check automatic author',true,(await el('main .book small').textContent()).includes('Rowling'))
  check('Saved cover','Check profile image source',true,await el('main .book img').evaluate(i=>i.src.includes('covers.openlibrary.org')))
+ await click('[href="#books"]')
+ await p.waitForSelector('.more')
+ const before=await p.locator('.book').count()
+ await click('.more')
+ check('Browse catalog','Expand the first shelf',true,await p.locator('.book').count()>before)
+ await search('harry pot')
+ await p.waitForSelector('#results .more',{timeout:22000})
+ const total=await p.locator('.book').count()
+ await click('#results .more')
+ await p.waitForFunction(n=>document.querySelectorAll('.book').length>n,total,{timeout:25000})
+ check('Catalog pagination','Load another page of Harry Potter matches',true,await p.locator('.book').count()>total)
+ await search('9780441172719')
+ check('ISBN','Enter 9780441172719','isbn',await el('#scope').inputValue())
+ await search('')
+ await require('./settings-test.cjs')(p,check,password,'ReaderA')
  await logout()
  const sample={username:'qa'+Date.now(),password}
- for(const [route,valid] of Object.entries({state:{},signup:sample,login:sample,save:{book:1,rating:4,review:'Test'},remove:{book:1},bio:{bio:'Hi'},follow:{target:'ReaderB'},unfollow:{target:'ReaderB'},logout:{}})){
+ for(const [route,valid] of Object.entries({state:{},signup:sample,login:sample,save:{book:1,rating:4,review:'Test'},remove:{book:1},bio:{bio:'Hi'},follow:{target:'ReaderB'},unfollow:{target:'ReaderB'},username:{username:'NewReader',password},password:{password,newPassword:password+'x',confirm:password+'x'},logout:{}})){
  for(const data of [valid,[]]){
  const res=await p.request.post(url+route,{data})
  const expected=data===valid?200:400
@@ -209,7 +224,7 @@ async function run(){
  }finally{await browser.close()}
 }
 run().then(()=>{
-const intro='# ReadRates deployment tests\n\nTarget '+url+'  \nExecuted '+new Date().toISOString()+'  \nMicrosoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.\n\n'+rows.filter(r=>r[5]==='Pass').length+' of '+rows.length+' browser and static resource checks passed. The 18 server requests are reported separately below.\n\nGitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.\n\n'
+const intro='# ReadRates deployment tests\n\nTarget '+url+'  \nExecuted '+new Date().toISOString()+'  \nMicrosoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.\n\n'+rows.filter(r=>r[5]==='Pass').length+' of '+rows.length+' browser and static resource checks passed. The 22 server requests are reported separately below.\n\nGitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.\n\n'
 fs.writeFileSync('TESTING.md',intro+'| ID | Item under test | Steps | Expected result | Actual result | Status |\n|---|---|---|---|---|---|\n'+rows.map(r=>'| '+r.map(s=>String(s).replaceAll('<','&lt;')).join(' | ')+' |').join('\n')+'\n')
  fs.appendFileSync('TESTING.md','\n## Live server route checks\n\nThese requests target the published project root in order, sharing cookies. Expected results describe the Python contract. Login, save and remove depend on successful signup. A blocked result indicates the public host did not serve the expected route.\n\n| ID | Item under test | Steps | Expected result | Actual result | Status |\n|---|---|---|---|---|---|\n'+routes.map(r=>'| '+r.join(' | ')+' |').join('\n')+'\n')
  console.log(intro)

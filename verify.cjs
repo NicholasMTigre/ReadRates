@@ -163,6 +163,8 @@ async function run(){
  await p.reload()
  await p.waitForSelector('main .book')
  record('Cover persistence','Inspect saved cover URL',true,await p.locator('main .book img').first().evaluate(i=>i.src.includes('covers.openlibrary.org')))
+ await require('./settings-test.cjs')(p,record,password,id)
+ await post('login',account,400,'Reject previous credentials')
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{

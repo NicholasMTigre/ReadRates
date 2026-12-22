@@ -38,3 +38,9 @@ On GitHub Pages, create two demo accounts in the same browser to try following. 
 ## Predictive search
 
 Type a partial title in the search bar. The browser ranks titles using nearest-neighbor matching over character TF-IDF vectors, including a snapshot of 248 popular titles from [Open Library](https://openlibrary.org/trending/yearly). After three characters and a pause, the browser sends the normalized search term to Open Library for broader matches. Cover images load from covers.openlibrary.org. Selected titles, authors and cover IDs are saved with the reading entry. Missing covers use a title card. Manual entry only requires a title.
+
+## Settings and library
+
+Open [Settings](https://nicholasmtigre.github.io/ReadRates/public/settings.html) to update your username, password, bio and appearance. The current password is required for credential changes. On the Python server, changing your password ends other sessions.
+
+[My Library](https://nicholasmtigre.github.io/ReadRates/public/library.html) includes all your logged books. Filter by rating or review status and sort by date, title or rating. Books offers genre browsing and paged catalog results. Use the search selector for authors, genres, ISBN and general queries. Search availability depends on Open Library. Records without covers use a title card.

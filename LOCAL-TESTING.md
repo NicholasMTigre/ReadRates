@@ -1,10 +1,10 @@
 # ReadRates test results
 
 Target http://127.0.0.1:8128  
-Run 2026-12-22T17:56:52.378Z  
+Run 2026-12-22T18:05:40.524Z  
 Local verification only. Deployment still requires a separate run.
 
-86 of 86 checks passed.
+101 of 101 checks passed.
 
 | ID | Item under test | Steps | Expected result | Actual result | Status |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Local verification only. Deployment still requires a separate run.
 | RR-19 | Featured carousel | Advance and return | true | true | Pass |
 | RR-20 | Search | Enter Frank Herbert and check matches (up to two for empty input, one otherwise) | 1 | 1 | Pass |
 | RR-21 | Search | Enter Dune and check matches (up to two for empty input, one otherwise) | 1 | 1 | Pass |
-| RR-22 | Search | Enter qa1797962207754 and check matches (up to two for empty input, one otherwise) | 0 | 0 | Pass |
+| RR-22 | Search | Enter qa1797962729097 and check matches (up to two for empty input, one otherwise) | 0 | 0 | Pass |
 | RR-23 | Search | Enter empty text and check matches (up to two for empty input, one otherwise) | 2 | 2 | Pass |
 | RR-24 | Search results | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-25 | Book details | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
@@ -94,3 +94,18 @@ Local verification only. Deployment still requires a separate run.
 | RR-84 | Partial title | Type harry pot | true | true | Pass |
 | RR-85 | Catalog save | Save predicted book with no manual author | 200 | 200 | Pass |
 | RR-86 | Cover persistence | Inspect saved cover URL | true | true | Pass |
+| RR-87 | My Library | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| RR-88 | Library filter | Show unrated entries | true | true | Pass |
+| RR-89 | Library sort | Sort by title without losing entries | 1 | 1 | Pass |
+| RR-90 | Settings | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| RR-91 | Appearance | Choose dark | dark | dark | Pass |
+| RR-92 | Appearance | Choose light | light | light | Pass |
+| RR-93 | Change username | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| RR-94 | New username | Enter invalid punctuation | false | false | Pass |
+| RR-95 | Current password | Use incorrect password | Incorrect current password. | Incorrect current password. | Pass |
+| RR-96 | Rename | Submit valid name and password | @qa1797962729097New | @qa1797962729097New | Pass |
+| RR-97 | Change password | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| RR-98 | Password length | Use three characters | false | false | Pass |
+| RR-99 | Confirmation | Submit mismatching passwords | Passwords do not match. | Passwords do not match. | Pass |
+| RR-100 | Account continuity | Sign in with changed credentials and check saved books | 1 | 1 | Pass |
+| RR-101 | POST /login | Reject previous credentials | HTTP 400 | HTTP 400 | Pass |

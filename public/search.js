@@ -6,14 +6,16 @@ function importBooks(docs){
  const results=[]
  for(const d of docs){
   const title=d.title?.trim(), author=d.author_name?.[0]?.trim()||'Unknown author'
-  if(!title||title.length>150||author.length>120||!Number.isSafeInteger(d.cover_i)||d.cover_i<=0)continue
+  if(!title||title.length>150||author.length>120)continue
   const key=title+'\n'+author
   if(!lookup.has(key)){
-   const b={id:-1-candidates.size,title,author,cover:'ol:'+d.cover_i}
+   const b={id:-1-candidates.size,title,author,cover:Number.isSafeInteger(d.cover_i)&&d.cover_i>0?'ol:'+d.cover_i:null}
    lookup.set(key,b)
    candidates.set(b.id,b)
   }
-  results.push(lookup.get(key))
+  const b=lookup.get(key)
+  if(!b.cover&&Number.isSafeInteger(d.cover_i)&&d.cover_i>0)b.cover="ol:"+d.cover_i
+  results.push(b)
  }
  return results
 }
@@ -46,40 +48,62 @@ function predict(query,remote){
    remote.includes(b)?3:q.length>=5&&similarity>.46?1:0
   if(row.score)row.score+=similarity+(b.id>0?.1:0)
  }
- return rows.filter(r=>r.score).sort((a,b)=>b.score-a.score).slice(0,18).map(r=>r.b)
+ return rows.filter(r=>r.score).sort((a,b)=>b.score-a.score).map(r=>r.b)
 }
+let searchMode='auto'
 function runSearch(q){
  clearTimeout(timer)
  active?.abort()
  const pane=$('#matches')
- const showResults=(docs,message)=>{
-  if(!pane.isConnected)return
-  const results=predict(q,docs)
-  pane.innerHTML=grid(results)+'<p role="status">'+esc(message||(!results.length?'No matches. Try another title or add a book manually.':''))+'</p>'
- }
  const term=normalize(q)
- if(cache.has(term))return showResults(cache.get(term),'')
- if(term.length<3)return showResults([],'Type at least three characters to search Open Library.')
- showResults([],'Searching Open Library…')
- timer=setTimeout(async()=>{
-  const request=active=new AbortController()
-  lastRequest=Date.now()
-  const timeout=setTimeout(()=>request.abort(),12000)
-  try{
-   const params=new URLSearchParams({title:term+'*',limit:12,fields:'title,author_name,cover_i'})
-   const res=await fetch('https://openlibrary.org/search.json?'+params,{signal:request.signal})
-   if(!res.ok)throw Error()
-   const docs=importBooks((await res.json()).docs)
-   cache.set(term,docs)
-   showResults(docs,'')
-  }catch{
-   showResults([],'Open Library is unavailable. Showing local suggestions only.')
-  }finally{clearTimeout(timeout)}
- },Math.max(450,lastRequest+1100-Date.now()))
+ const digits=q.replace(/[- ]/g,'')
+ const isbn=/^(\d{9}[\dx]|\d{13})$/i.test(digits)
+ const mode=searchMode==='auto'?(isbn?'isbn':'title'):searchMode
+ const key=mode+':'+term
+ const batch=cache.get(key)||{docs:[],page:0,more:true}
+ pane.innerHTML='<div class="tools"><label>Search by <select id="scope">'+
+ Object.entries({title:'Title',author:'Author',isbn:'ISBN',subject:'Genre',q:'All fields'}).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label></div><div id="results"></div>'
+ $('#scope').value=mode
+ $('#scope').onchange=e=>{searchMode=e.target.value;runSearch(q)}
+ const draw=(message='',busy=false)=>{
+  if(!pane.isConnected)return
+  const results=mode==='title'?predict(q,batch.docs):[...new Set(batch.docs)]
+  const info=message||(!results.length?'No matches. Try All fields or add this book manually.':'')
+  pane.querySelector('#results').innerHTML=grid(results)+'<p role="status">'+esc(info)+'</p>'+
+   (!busy&&batch.more&&term?'<button class="outline more">'+(message?'Retry search':'Load more results')+'</button>':'')
+  const more=pane.querySelector('.more')
+  if(more)more.onclick=load
+ }
+ function load(){
+  draw('Searching Open Library?',true)
+  timer=setTimeout(async()=>{
+   if(!pane.isConnected)return
+   const request=active=new AbortController()
+   lastRequest=Date.now()
+   const timeout=setTimeout(()=>request.abort(),20000)
+   try{
+    const query=mode==='isbn'?digits:term+(mode==='title'&&term.length>2?'*':'')
+    const params=new URLSearchParams({[mode]:query,limit:24,page:batch.page+1,fields:'title,author_name,cover_i'})
+    const res=await fetch('https://openlibrary.org/search.json?'+params,{signal:request.signal})
+    if(!res.ok)throw Error()
+    const data=await res.json()
+    batch.docs.push(...importBooks(data.docs))
+    batch.page++
+    batch.more=data.docs.length>0&&batch.page*24<data.numFound
+    cache.set(key,batch)
+    draw()
+   }catch{
+    draw('Open Library is unavailable. Try again or add a book manually.')
+   }finally{clearTimeout(timeout)}
+  },Math.max(480,lastRequest+1100-Date.now()))
+ }
+ if(!term)return draw('Enter a title, author, genre or ISBN.',true)
+ if(cache.has(key))draw()
+ else load()
 }
 fetch('popular.json').then(r=>r.json()).then(data=>{
  popular=importBooks(data)
- if(document.querySelector('#matches'))render()
+ if(document.querySelector('#matches')||location.hash==='#books')render()
 }).catch(()=>{})
 function missingCover(img){
  const div=document.createElement('div')
