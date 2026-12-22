@@ -85,6 +85,21 @@ async function run(){
  check('Sign out','End current session','Sign in',await el('#account .plain').textContent())
  }
  await account(true,'ReaderA')
+ const theme=()=>p.locator('html').getAttribute('data-theme')
+ const startTheme=await theme()
+ await click('#theme')
+ await p.reload()
+ await p.waitForSelector('#account a')
+ check('Theme','Toggle theme and reload',startTheme==='dark'?'light':'dark',await theme())
+ await click('#theme')
+ check('Theme','Switch back',startTheme,await theme())
+ await click('#account a')
+ await click('.identity .outline')
+ await phone('Edit bio','[name=bio]')
+ await fill('bio','x'.repeat(281))
+ check('Bio limit','Paste 281 characters',280,(await el('[name=bio]').inputValue()).length)
+ await fill('bio','Mysteries <b>and</b> history')
+ await submit()
  await click('[href="#books"]')
  await phone('Books','.heading .primary')
  await click('.heading .primary')
@@ -129,6 +144,25 @@ async function run(){
  await error('Duplicate signup','Submit same name with different case','That username is taken.')
  await click('.close')
  await account(true,'ReaderB')
+ await click('[href="#readers"]')
+ await phone('Readers','.people')
+ await click('.person[href="#user/ReaderA"]')
+ await phone('Other profile','.identity .primary')
+ check('Public bio','View ReaderA bio from ReaderB','Mysteries <b>and</b> history',await el('.reader p').textContent())
+ await click('.identity .primary')
+ await p.waitForSelector('.identity .outline')
+ await click('#account a')
+ await click('.stats a[href$="/following"]')
+ await phone('Following','.person')
+ check('Following','Check ReaderB follows ReaderA','#user/ReaderA',await el('.person').getAttribute('href'))
+ await click('.person')
+ await click('.stats a[href$="/followers"]')
+ await phone('Followers','.person')
+ check('Followers','Inspect ReaderA followers','#user/ReaderB',await el('.person').getAttribute('href'))
+ await click('main>a')
+ await click('.identity .outline')
+ await p.waitForSelector('.identity .primary')
+ check('Unfollow','Check follower count after removal','0',await el('.stats b').textContent())
  await search('The Test Book')
  await click('.book')
  check('Ownership','Open ReaderA’s book as ReaderB and inspect review input','empty',(await el('textarea').inputValue())||'empty')
@@ -148,7 +182,7 @@ async function run(){
  check('Account isolation','Reopen original reader’s profile after removal',review,await el('article .text').textContent())
  await logout()
  const sample={username:'qa'+Date.now(),password}
- for(const [route,valid] of Object.entries({state:{},signup:sample,login:sample,save:{book:1,rating:4,review:'Test'},remove:{book:1},logout:{}})){
+ for(const [route,valid] of Object.entries({state:{},signup:sample,login:sample,save:{book:1,rating:4,review:'Test'},remove:{book:1},bio:{bio:'Hi'},follow:{target:'ReaderB'},unfollow:{target:'ReaderB'},logout:{}})){
  for(const data of [valid,[]]){
  const res=await p.request.post(url+route,{data})
  const expected=data===valid?200:400
@@ -159,7 +193,7 @@ async function run(){
  }finally{await browser.close()}
 }
 run().then(()=>{
-const intro='# ReadRates deployment tests\n\nTarget '+url+'  \nExecuted '+new Date().toISOString()+'  \nMicrosoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.\n\n'+rows.filter(r=>r[5]==='Pass').length+' of '+rows.length+' browser and static resource checks passed. The 12 server requests are reported separately below.\n\nGitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.\n\n'
+const intro='# ReadRates deployment tests\n\nTarget '+url+'  \nExecuted '+new Date().toISOString()+'  \nMicrosoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.\n\n'+rows.filter(r=>r[5]==='Pass').length+' of '+rows.length+' browser and static resource checks passed. The 18 server requests are reported separately below.\n\nGitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.\n\n'
 fs.writeFileSync('TESTING.md',intro+'| ID | Item under test | Steps | Expected result | Actual result | Status |\n|---|---|---|---|---|---|\n'+rows.map(r=>'| '+r.map(s=>String(s).replaceAll('<','&lt;')).join(' | ')+' |').join('\n')+'\n')
  fs.appendFileSync('TESTING.md','\n## Live server route checks\n\nThese requests target the published project root in order, sharing cookies. Expected results describe the Python contract. Login, save and remove depend on successful signup. A blocked result indicates the public host did not serve the expected route.\n\n| ID | Item under test | Steps | Expected result | Actual result | Status |\n|---|---|---|---|---|---|\n'+routes.map(r=>'| '+r.join(' | ')+' |').join('\n')+'\n')
  console.log(intro)

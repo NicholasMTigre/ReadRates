@@ -8,6 +8,8 @@ os.chdir(Path(__file__).parent)
 database = os.getenv("READRATES_DB","readrates.sqlite")
 with closing(sqlite3.connect(database)) as db:
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS bios(name TEXT PRIMARY KEY,bio TEXT);
+    CREATE TABLE IF NOT EXISTS follows(reader TEXT,target TEXT,PRIMARY KEY(reader,target));
     CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY COLLATE NOCASE, salt BLOB, digest BLOB);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT,expires INTEGER);
     CREATE TABLE IF NOT EXISTS books(id INTEGER PRIMARY KEY,title TEXT COLLATE NOCASE,author TEXT COLLATE NOCASE,cover INTEGER,UNIQUE(title,author));
@@ -113,10 +115,27 @@ class Handler(SimpleHTTPRequestHandler):
                 if not q('SELECT id FROM books WHERE id=?',(book,)).fetchone():
                     raise ValueError('Unknown book')
                 q('INSERT OR REPLACE INTO logs VALUES(?,?,?,?,?)',(me,book,rating,field('review',3000,True),time.time()))
+        elif self.path in ('/bio','/follow','/unfollow'):
+            if not me:
+                raise ValueError('Please sign in again.')
+            if self.path=='/bio':
+                if 'bio' not in d:
+                    raise ValueError('Missing bio')
+                q('INSERT OR REPLACE INTO bios VALUES(?,?)',(me,field('bio',280,True)))
+            else:
+                target=field('target',24)
+                if target==me or not q('SELECT name FROM users WHERE name=? COLLATE BINARY',(target,)).fetchone():
+                    raise ValueError('Choose another reader.')
+                if self.path=='/follow':
+                    q('INSERT OR IGNORE INTO follows VALUES(?,?)',(me,target))
+                else:
+                    q('DELETE FROM follows WHERE reader=? AND target=?',(me,target))
         elif self.path!='/state':
             raise ValueError('Unknown request')
         return dict(me=me,books=list(map(dict,q('SELECT * FROM books ORDER BY id'))),
                     logs=list(map(dict,q('SELECT * FROM logs ORDER BY updated DESC'))),
+                    bios=dict(q('SELECT name,bio FROM bios')),
+                    follows=[list(r) for r in q('SELECT reader,target FROM follows')],
                     users=[r[0] for r in q('SELECT name FROM users')])
 
 if __name__=='__main__':

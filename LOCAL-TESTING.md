@@ -1,10 +1,10 @@
 # ReadRates test results
 
 Target http://127.0.0.1:8128  
-Run 2026-12-22T17:46:17.043Z  
+Run 2026-12-22T17:52:01.042Z  
 Local verification only. Deployment still requires a separate run.
 
-71 of 71 checks passed.
+81 of 81 checks passed.
 
 | ID | Item under test | Steps | Expected result | Actual result | Status |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Local verification only. Deployment still requires a separate run.
 | RR-19 | Featured carousel | Advance and return | true | true | Pass |
 | RR-20 | Search | Enter Frank Herbert and count up to two matches | 1 | 1 | Pass |
 | RR-21 | Search | Enter Dune and count up to two matches | 1 | 1 | Pass |
-| RR-22 | Search | Enter qa1797961573188 and count up to two matches | 0 | 0 | Pass |
+| RR-22 | Search | Enter qa1797961915899 and count up to two matches | 0 | 0 | Pass |
 | RR-23 | Search | Enter empty text and count up to two matches | 2 | 2 | Pass |
 | RR-24 | Search results | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-25 | Book details | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
@@ -68,14 +68,24 @@ Local verification only. Deployment still requires a separate run.
 | RR-58 | Reviews | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-59 | Public profile | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-60 | POST /signup | Create second reader | HTTP 200 | HTTP 200 | Pass |
-| RR-61 | POST /remove | Try removing first reader’s entry as second reader | HTTP 400 | HTTP 400 | Pass |
-| RR-62 | POST /save | Rate same book as second reader | HTTP 200 | HTTP 200 | Pass |
-| RR-63 | Separate profiles | Count independent test ratings | 2 | 2 | Pass |
-| RR-64 | Average rating | Search Dune and compare with arithmetic mean | 3.0 | 3.0 | Pass |
-| RR-65 | POST /remove | Remove second rating | HTTP 200 | HTTP 200 | Pass |
-| RR-66 | POST /logout | Sign out second reader | HTTP 200 | HTTP 200 | Pass |
-| RR-67 | POST /remove | Use nonnumeric book ID | HTTP 400 | HTTP 400 | Pass |
-| RR-68 | POST /remove | Remove own reading entry | HTTP 200 | HTTP 200 | Pass |
-| RR-69 | Removal | Look for deleted entry | false | false | Pass |
-| RR-70 | POST /remove | Repeat removal of missing entry | HTTP 400 | HTTP 400 | Pass |
-| RR-71 | POST /logout | Sign out first reader | HTTP 200 | HTTP 200 | Pass |
+| RR-61 | POST /bio | Reject 281 characters | HTTP 400 | HTTP 400 | Pass |
+| RR-62 | POST /bio | Save public bio | HTTP 200 | HTTP 200 | Pass |
+| RR-63 | POST /follow | Reject self follow | HTTP 400 | HTTP 400 | Pass |
+| RR-64 | POST /unfollow | Reject invalid target | HTTP 400 | HTTP 400 | Pass |
+| RR-65 | POST /follow | Follow first reader | HTTP 200 | HTTP 200 | Pass |
+| RR-66 | POST /state | Refresh first reader | HTTP 200 | HTTP 200 | Pass |
+| RR-67 | Followers | Inspect incoming relationship | true | true | Pass |
+| RR-68 | POST /unfollow | Unfollow first reader | HTTP 200 | HTTP 200 | Pass |
+| RR-69 | Unfollow | Check relationship removed | false | false | Pass |
+| RR-70 | Public profile | Read first reader bio from second session | Likes classics | Likes classics | Pass |
+| RR-71 | POST /remove | Try removing first reader’s entry as second reader | HTTP 400 | HTTP 400 | Pass |
+| RR-72 | POST /save | Rate same book as second reader | HTTP 200 | HTTP 200 | Pass |
+| RR-73 | Separate profiles | Count independent test ratings | 2 | 2 | Pass |
+| RR-74 | Average rating | Search Dune and compare with arithmetic mean | 3.0 | 3.0 | Pass |
+| RR-75 | POST /remove | Remove second rating | HTTP 200 | HTTP 200 | Pass |
+| RR-76 | POST /logout | Sign out second reader | HTTP 200 | HTTP 200 | Pass |
+| RR-77 | POST /remove | Use nonnumeric book ID | HTTP 400 | HTTP 400 | Pass |
+| RR-78 | POST /remove | Remove own reading entry | HTTP 200 | HTTP 200 | Pass |
+| RR-79 | Removal | Look for deleted entry | false | false | Pass |
+| RR-80 | POST /remove | Repeat removal of missing entry | HTTP 400 | HTTP 400 | Pass |
+| RR-81 | POST /logout | Sign out first reader | HTTP 200 | HTTP 200 | Pass |

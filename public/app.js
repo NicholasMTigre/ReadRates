@@ -42,9 +42,13 @@ function render(){
  main.innerHTML='<div class="heading"><h2>'+(q?'Search results':'All books')+'</h2>'+btn('+ Add a book','edit(0)')+'</div>'+(list.length?grid(list):'<p>No titles found. Add a book to log it yourself.</p>')
  }else if(page==='reviews'){
  main.innerHTML='<h2>Recent reviews</h2>'+reviews(logs)
+ }else if(page==='readers'){
+ main.innerHTML=directory()
  }else if(page==='user'&&state.users.includes(user)){
+ const list=location.hash.split('/')[2]
+ if(['followers','following'].includes(list)){main.innerHTML=directory(user,list);return}
  const reads=logs.filter(l=>l.name===user)
- main.innerHTML='<div class="heading"><h2>@'+user+'</h2>'+(me===user?'<a class="primary" href="#books">+ Log a book</a>':'')+'</div><p>'+reads.length+' books read · '+reads.filter(l=>l.review).length+' reviews</p><h2>Recent reads</h2>'+grid(reads.map(l=>book(l.book)),false,user)+'<h2>Reviews</h2>'+reviews(reads)
+ main.innerHTML=readerHeader(user,reads)+'<div class="heading"><h2>Recent reads</h2>'+(me===user?'<a class="primary" href="#books">+ Log a book</a>':'')+'</div>'+grid(reads.map(l=>book(l.book)),false,user)+'<h2>Reviews</h2>'+reviews(reads)
  }else{
  main.innerHTML='<section class="hero"><div><h1>Your reading life,<br><em>all in one place.</em></h1><p>Track what you read, rate your favorites, and share reviews with fellow book lovers.</p>'+(me?'<a class="primary" href="#books">Log a book　→</a>':btn('Get started　→','auth(true)'))+'</div><img alt="A cat sleeping on a stack of books" src="cat.png"></section><div class="heading"><h2>Featured books</h2><a href="#books">View all</a>'+btn('‹','turn(-1)','circle prev')+btn('›','turn(1)','circle next')+'</div>'+grid(books.concat(books).slice(offset,offset+6),true)+'<h2>Recent reviews</h2>'+reviews(logs.slice(0,30))
  }
@@ -93,7 +97,8 @@ function edit(id){
  document.querySelectorAll('form article button').forEach(button=>{button.type='button';button.disabled=true})
 }
 search.oninput=render
-window.onhashchange=()=>{modal.close();search.value='';render();scrollTo(0,0)}
+window.onhashchange=()=>{modal.close();search.value='';if(state)render();scrollTo(0,0)}
+window.addEventListener('focus',async()=>{if(state&&!modal.open){await api('state');render()}})
 document.addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash&&e.target.closest('a')){modal.close();search.value='';render()}})
 if(location.hostname.endsWith('.github.io'))document.querySelector('header').insertAdjacentHTML('afterend','<aside style="text-align:center;padding:8px;background:#f7efdd;font-size:14px">Browser demo · Data stays in this browser. Use a demo password.</aside>')
 api('state').then(render).catch(()=>main.textContent='Could not load books. Refresh to retry.')

@@ -10,6 +10,7 @@ export async function demo(route,d){
  return navigator.locks.request(key,async()=>{
  const db=JSON.parse(localStorage.getItem(key))||{books:await (await fetch('catalog.json')).json(),logs:[],accounts:[]}
  let me=sessionStorage.getItem(key)
+ db.follows??=[]
  if(!db.accounts.some(a=>a.name===me))me=null
  const field=(k,max)=>{
  const v=d[k]?.trim()
@@ -28,6 +29,17 @@ export async function demo(route,d){
  }else if(!user||user.hash!==await digest(d.password,user.salt))throw Error('Incorrect username or password.')
  me=user.name
  }else if(route==='logout')me=null
+ else if(['bio','follow','unfollow'].includes(route)){
+ if(!me)throw Error('Please sign in again.')
+ if(route==='bio'){
+ if(typeof d.bio!=='string'||d.bio.length>280)throw Error('Check your bio')
+ db.accounts.find(a=>a.name===me).bio=d.bio.trim()
+ }else{
+ if(d.target===me||!db.accounts.some(a=>a.name===d.target))throw Error('Choose another reader.')
+ db.follows=db.follows.filter(([a,b])=>a!==me||b!==d.target)
+ if(route==='follow')db.follows.push([me,d.target])
+ }
+ }
  else if(route==='save'||route==='remove'){
  if(!me)throw Error('Please sign in again.')
  let book=Number(d.book)
@@ -49,6 +61,7 @@ export async function demo(route,d){
  localStorage.setItem(key,JSON.stringify(db))
  if(me)sessionStorage.setItem(key,me)
  else sessionStorage.removeItem(key)
- return {me,books:db.books,logs:db.logs,users:db.accounts.map(a=>a.name)}
+ return {me,books:db.books,logs:db.logs,users:db.accounts.map(a=>a.name),
+ follows:db.follows,bios:Object.fromEntries(db.accounts.map(a=>[a.name,a.bio||'']))}
  })
 }

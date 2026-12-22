@@ -28,3 +28,9 @@ Install Node.js and run `npm install --no-save playwright`. Tests default to Mic
 - `node verify.cjs` starts a separate Python instance on port 8128 and writes [local results](LOCAL-TESTING.md). Set PYTHON to the Python executable if needed.
 - `node pages-test.cjs` verifies the live browser demo in a fresh browser context and writes [deployment results](TESTING.md).
 - `node verify.cjs https://your-python-host.example` targets a dedicated Python test deployment and writes TESTING.md. This creates two test accounts. Run only on a test instance you control.
+
+## Reader profiles
+
+Select Readers to browse profiles. Select your username and Edit bio to write or clear a public bio of up to 280 characters. Open another profile to follow or unfollow. The followers and following counts open linked reader lists. The sun or moon button saves your appearance preference in this browser.
+
+On GitHub Pages, create two demo accounts in the same browser to try following. The Python edition supports separate browsers connecting to the same database.
