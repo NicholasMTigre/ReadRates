@@ -1,10 +1,10 @@
 # ReadRates deployment tests
 
 Target https://nicholasmtigre.github.io/ReadRates/  
-Executed 2026-12-22T17:53:59.441Z  
+Executed 2026-12-22T17:58:13.985Z  
 Microsoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.
 
-68 of 68 browser and static resource checks passed. The 18 server requests are reported separately below.
+75 of 75 browser and static resource checks passed. The 18 server requests are reported separately below.
 
 GitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.
 
@@ -22,10 +22,10 @@ GitHub Pages serves static files. The browser demo runs the account and review a
 | WEB-10 | GET public/missing.jpg | Request resource directly | 404 | 404 | Pass |
 | WEB-11 | Images | Fetch hero and each catalog cover | 15 | 15 | Pass |
 | WEB-12 | Carousel | Advance then go back | true | true | Pass |
-| WEB-13 | Search | Search for Dune and count rendered cards | 1 | 1 | Pass |
-| WEB-14 | Search | Search for Frank Herbert and count rendered cards | 1 | 1 | Pass |
-| WEB-15 | Search | Search for no_such_title and count rendered cards | 0 | 0 | Pass |
-| WEB-16 | Search | Search for empty text and count rendered cards | 6 | 6 | Pass |
+| WEB-13 | Search | Search for Dune and check for a match or home cards | 1 | 1 | Pass |
+| WEB-14 | Search | Search for Frank Herbert and check for a match or home cards | 1 | 1 | Pass |
+| WEB-15 | Search | Search for no_such_title and check for a match or home cards | 0 | 0 | Pass |
+| WEB-16 | Search | Search for empty text and check for a match or home cards | 6 | 6 | Pass |
 | WEB-17 | Search results | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
 | WEB-18 | Book details | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
 | WEB-19 | Signup | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
@@ -39,7 +39,7 @@ GitHub Pages serves static files. The browser demo runs the account and review a
 | WEB-27 | Books | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
 | WEB-28 | Add a book | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
 | WEB-29 | title | Enter empty text and check browser validity | false | false | Pass |
-| WEB-30 | author | Enter empty text and check browser validity | false | false | Pass |
+| WEB-30 | Optional author | Leave author empty | true | true | Pass |
 | WEB-31 | Title | Submit spaces with valid author | Check your title | Check your title | Pass |
 | WEB-32 | Author | Submit spaces with valid title | Check your author | Check your author | Pass |
 | WEB-33 | Profile | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
@@ -77,7 +77,14 @@ GitHub Pages serves static files. The browser demo runs the account and review a
 | WEB-65 | Login | Submit a wrong password | Incorrect username or password. | Incorrect username or password. | Pass |
 | WEB-66 | Sign in | Submit ReaderA and valid password | @ReaderA | @ReaderA | Pass |
 | WEB-67 | Account isolation | Reopen original reader’s profile after removal | Great read! &lt;b>text&lt;/b> | Great read! &lt;b>text&lt;/b> | Pass |
-| WEB-68 | Sign out | End current session | Sign in | Sign in | Pass |
+| WEB-68 | Typo prediction | Type atomic habts | Atomic Habits | Atomic Habits | Pass |
+| WEB-69 | Live suggestions | Request partial title harry pot | 200 | 200 | Pass |
+| WEB-70 | Predictions | Open at 390 × 844 and measure page and dialog overflow | 390 px | 390 px | Pass |
+| WEB-71 | Title completion | Read first predicted title | true | true | Pass |
+| WEB-72 | Cover | Inspect loaded book cover | true | true | Pass |
+| WEB-73 | Author | Reload saved book and check automatic author | true | true | Pass |
+| WEB-74 | Saved cover | Check profile image source | true | true | Pass |
+| WEB-75 | Sign out | End current session | Sign in | Sign in | Pass |
 
 ## Live server route checks
 
