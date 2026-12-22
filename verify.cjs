@@ -63,7 +63,7 @@ async function run(){
  record('Featured carousel','Advance and return',true,changed&&original===await first())
  for(const [term,count] of [['Frank Herbert',1],['Dune',1],[id,0],['',2]]){
  await p.fill('#query',term)
- record('Search','Enter '+(term||'empty text')+' and count up to two matches',count,Math.min(2,await p.locator('.book').count()))
+ record('Search','Enter '+(term||'empty text')+' and check matches (up to two for empty input, one otherwise)',count,Math.min(term?1:2,await p.locator('.book').count()))
  }
  await p.fill('#query','Dune')
  await phone('Search results','.book')
@@ -97,7 +97,7 @@ async function run(){
  await phone('Books','.heading .primary')
  await click('.heading .primary')
  await phone('Add book','[name=title]')
- record('Title and author','Check empty required fields',2,await p.locator('form input:invalid').count())
+ record('Manual entry','Only title is required',1,await p.locator('form input:invalid').count())
  const custom={book:0,title:'Dune',author:'Frank Herbert',rating:0,review:''}
  for(const [key,value] of [['title','  '],['author','  '],['title','x'.repeat(151)],['author','x'.repeat(121)],['rating',6],['rating',2.5],['review','x'.repeat(3001)],['book',999999999]]){
  await post('save',{...custom,[key]:value},400,'Send '+key+' = '+(String(value).length>50?value.length+' characters':String(value).trim()||'spaces'))
@@ -149,6 +149,20 @@ async function run(){
  record('Removal','Look for deleted entry',false,removed.logs.some(l=>l.name===id))
  await post('remove',{book},400,'Repeat removal of missing entry')
  await post('logout',{},200,'Sign out first reader')
+ await post('login',account,200,'Sign in for catalog test')
+ await p.reload()
+ await p.waitForSelector('#account a')
+ await p.fill('#query','atomic habts')
+ await p.waitForSelector('#matches .book')
+ record('Typo prediction','Type atomic habts','Atomic Habits',await first())
+ await p.fill('#query','harry pot')
+ await p.waitForSelector('#matches .book')
+ record('Partial title','Type harry pot',true,(await first()).startsWith('Harry Potter'))
+ await click('#matches .book')
+ record('Catalog save','Save predicted book with no manual author',200,await submit())
+ await p.reload()
+ await p.waitForSelector('main .book')
+ record('Cover persistence','Inspect saved cover URL',true,await p.locator('main .book img').first().evaluate(i=>i.src.includes('covers.openlibrary.org')))
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{

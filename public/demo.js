@@ -44,10 +44,12 @@ export async function demo(route,d){
  if(!me)throw Error('Please sign in again.')
  let book=Number(d.book)
  if(route==='save'&&book===0){
- const title=field('title',150),author=field('author',120)
+ const title=field('title',150),author=d.author===''?'Unknown author':field('author',120)
+ if(d.cover&&!/^ol:[1-9]\d{0,11}$/.test(d.cover))throw Error('Invalid cover')
  const match=db.books.find(b=>b.title.toLowerCase()===title.toLowerCase()&&b.author.toLowerCase()===author.toLowerCase())
  book=match?.id||db.books.length+1
- if(!match)db.books.push({id:book,title,author})
+ if(!match)db.books.push({id:book,title,author,cover:d.cover})
+ else if(d.cover&&!match.cover)match.cover=d.cover
  }
  if(!db.books.some(b=>b.id===book))throw Error('Unknown book')
  const logs=db.logs.filter(l=>l.name!==me||l.book!==book)

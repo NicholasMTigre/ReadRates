@@ -34,3 +34,7 @@ Install Node.js and run `npm install --no-save playwright`. Tests default to Mic
 Select Readers to browse profiles. Select your username and Edit bio to write or clear a public bio of up to 280 characters. Open another profile to follow or unfollow. The followers and following counts open linked reader lists. The sun or moon button saves your appearance preference in this browser.
 
 On GitHub Pages, create two demo accounts in the same browser to try following. The Python edition supports separate browsers connecting to the same database.
+
+## Predictive search
+
+Type a partial title in the search bar. The browser ranks titles using nearest-neighbor matching over character TF-IDF vectors, including a snapshot of 248 popular titles from [Open Library](https://openlibrary.org/trending/yearly). After three characters and a pause, the browser sends the normalized search term to Open Library for broader matches. Cover images load from covers.openlibrary.org. Selected titles, authors and cover IDs are saved with the reading entry. Missing covers use a title card. Manual entry only requires a title.

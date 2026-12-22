@@ -1,10 +1,14 @@
 const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog'), search=$('#query')
 let state, offset=0
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const book=id=>state.books.find(b=>b.id===id)
+const book=id=>id<0?candidates.get(id):state.books.find(b=>b.id===id)
 const profile=name=>'<a href="#user/'+name+'">@'+name+'</a>'
 const btn=(text,fn,cls='primary')=>'<button class="'+cls+'" onclick="'+fn+'">'+text+'</button>'
-const cover=b=>b.cover==null?'<div class="cover custom">'+esc(b.title)+'</div>':'<img class="cover" alt="" src="'+b.cover+'.jpg">'
+function cover(b){
+ const remote=/^ol:[1-9]\d{0,11}$/.test(b.cover)
+ const src=remote?'https://covers.openlibrary.org/b/id/'+b.cover.slice(3)+'-M.jpg?default=false':Number.isInteger(b.cover)?b.cover+'.jpg':''
+ return src?'<img class="cover" referrerpolicy="no-referrer" alt="'+esc(b.title)+'" onerror="missingCover(this)" src="'+src+'">':'<div class="cover custom">'+esc(b.title)+'</div>'
+}
 const stars=n=>'<span class="stars">'+'★'.repeat(n)+'</span>'
 async function api(path,data={}){
  if(location.hostname.endsWith('.github.io')){
@@ -38,8 +42,8 @@ function render(){
  $('#account').innerHTML=me?profile(me)+btn('Sign out','logout()','plain'):btn('Sign in','auth(false)','plain')+btn('Sign up','auth(true)')
  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(q?'books':page)))
  if(q||page==='books'){
- const list=books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q))
- main.innerHTML='<div class="heading"><h2>'+(q?'Search results':'All books')+'</h2>'+btn('+ Add a book','edit(0)')+'</div>'+(list.length?grid(list):'<p>No titles found. Add a book to log it yourself.</p>')
+ main.innerHTML='<div class="heading"><h2>'+(q?'Suggested books':'All books')+'</h2>'+btn('+ Add a book','edit(0)')+'</div>'+(q?'<section id="matches"></section>':grid(books))
+ if(q)runSearch(q)
  }else if(page==='reviews'){
  main.innerHTML='<h2>Recent reviews</h2>'+reviews(logs)
  }else if(page==='readers'){
@@ -92,7 +96,15 @@ function edit(id){
  $('dialog section').innerHTML=heading+btn('Sign in to rate or review','auth(false,'+id+')')+reviews(logs)
  modal.showModal();return
  }
- show(heading+'<input type="hidden" name="book" value="'+id+'">'+(!id?'<label>Title<input required name="title" maxlength="150"></label><label>Author<input required name="author" maxlength="120"></label>':'')+'Your rating<input type="hidden" name="rating" value="0"><div class="rating">'+[1,2,3,4,5].map(n=>'<button type="button" aria-label="'+n+' stars" onclick="rate('+n+')">★</button>').join('')+'</div><label>Public review<textarea name="review" maxlength="3000" placeholder="What did you think? (optional)">'+esc(mine?.review||'')+'</textarea></label>'+submit(mine?'Save changes':'Add to recent reads')+(mine?'<button type="button" onclick="removeLog('+id+')">Remove from profile</button>':'')+(logs.some(l=>l.review)?reviews(logs):''),'save',()=>{search.value='';location.hash='user/'+state.me;render()})
+ show(heading+'<input type="hidden" name="book" value="'+id+'">'+(!id?'<label>Title<input required name="title" maxlength="150"></label><label>Author (optional)<input name="author" maxlength="120"></label>':'')+'Your rating<input type="hidden" name="rating" value="0"><div class="rating">'+[1,2,3,4,5].map(n=>'<button type="button" aria-label="'+n+' stars" onclick="rate('+n+')">★</button>').join('')+'</div><label>Public review<textarea name="review" maxlength="3000" placeholder="What did you think? (optional)">'+esc(mine?.review||'')+'</textarea></label>'+submit(mine?'Save changes':'Add to recent reads')+(mine?'<button type="button" onclick="removeLog('+id+')">Remove from profile</button>':'')+(logs.some(l=>l.review)?reviews(logs):''),'save',()=>{search.value='';location.hash='user/'+state.me;render()})
+ if(id<0){
+  $('[name=book]').value=0
+  for(const key of ['title','author','cover']){
+   const input=document.createElement('input')
+   input.type='hidden';input.name=key;input.value=b[key]
+   $('form').append(input)
+  }
+ }
  rate(mine?.rating||0)
  document.querySelectorAll('form article button').forEach(button=>{button.type='button';button.disabled=true})
 }

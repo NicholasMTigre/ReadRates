@@ -109,8 +109,13 @@ class Handler(SimpleHTTPRequestHandler):
                 if not 0<=rating<=5:
                     raise ValueError('Invalid rating')
                 if not book:
-                    pair=(field('title',150),field('author',120))
-                    q('INSERT OR IGNORE INTO books(title,author) VALUES(?,?)',pair)
+                    pair=(field('title',150),field('author',120) if d.get('author','')!='' else 'Unknown author')
+                    cover=d.get('cover')
+                    if cover is not None and not re.fullmatch(r'ol:[1-9]\d{0,11}',str(cover)):
+                        raise ValueError('Invalid cover')
+                    q('INSERT OR IGNORE INTO books(title,author,cover) VALUES(?,?,?)',(*pair,cover))
+                    if cover:
+                        q('UPDATE books SET cover=? WHERE title=? AND author=? AND cover IS NULL',(cover,*pair))
                     book=q('SELECT id FROM books WHERE title=? AND author=?',pair).fetchone()[0]
                 if not q('SELECT id FROM books WHERE id=?',(book,)).fetchone():
                     raise ValueError('Unknown book')

@@ -1,10 +1,10 @@
 # ReadRates test results
 
 Target http://127.0.0.1:8128  
-Run 2026-12-22T17:52:01.042Z  
+Run 2026-12-22T17:56:52.378Z  
 Local verification only. Deployment still requires a separate run.
 
-81 of 81 checks passed.
+86 of 86 checks passed.
 
 | ID | Item under test | Steps | Expected result | Actual result | Status |
 |---|---|---|---|---|---|
@@ -27,10 +27,10 @@ Local verification only. Deployment still requires a separate run.
 | RR-17 | POST /remove | Remove a book while signed out | HTTP 400 | HTTP 400 | Pass |
 | RR-18 | Discover | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-19 | Featured carousel | Advance and return | true | true | Pass |
-| RR-20 | Search | Enter Frank Herbert and count up to two matches | 1 | 1 | Pass |
-| RR-21 | Search | Enter Dune and count up to two matches | 1 | 1 | Pass |
-| RR-22 | Search | Enter qa1797961915899 and count up to two matches | 0 | 0 | Pass |
-| RR-23 | Search | Enter empty text and count up to two matches | 2 | 2 | Pass |
+| RR-20 | Search | Enter Frank Herbert and check matches (up to two for empty input, one otherwise) | 1 | 1 | Pass |
+| RR-21 | Search | Enter Dune and check matches (up to two for empty input, one otherwise) | 1 | 1 | Pass |
+| RR-22 | Search | Enter qa1797962207754 and check matches (up to two for empty input, one otherwise) | 0 | 0 | Pass |
+| RR-23 | Search | Enter empty text and check matches (up to two for empty input, one otherwise) | 2 | 2 | Pass |
 | RR-24 | Search results | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-25 | Book details | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-26 | POST /signup | Use invalid username a! | HTTP 400 | HTTP 400 | Pass |
@@ -49,7 +49,7 @@ Local verification only. Deployment still requires a separate run.
 | RR-39 | POST /login | Submit valid username and password | 200 | 200 | Pass |
 | RR-40 | Books | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
 | RR-41 | Add book | Open at 390 × 844 and measure content width | 390 px | 390 px | Pass |
-| RR-42 | Title and author | Check empty required fields | 2 | 2 | Pass |
+| RR-42 | Manual entry | Only title is required | 1 | 1 | Pass |
 | RR-43 | POST /save | Send title = spaces | HTTP 400 | HTTP 400 | Pass |
 | RR-44 | POST /save | Send author = spaces | HTTP 400 | HTTP 400 | Pass |
 | RR-45 | POST /save | Send title = 151 characters | HTTP 400 | HTTP 400 | Pass |
@@ -89,3 +89,8 @@ Local verification only. Deployment still requires a separate run.
 | RR-79 | Removal | Look for deleted entry | false | false | Pass |
 | RR-80 | POST /remove | Repeat removal of missing entry | HTTP 400 | HTTP 400 | Pass |
 | RR-81 | POST /logout | Sign out first reader | HTTP 200 | HTTP 200 | Pass |
+| RR-82 | POST /login | Sign in for catalog test | HTTP 200 | HTTP 200 | Pass |
+| RR-83 | Typo prediction | Type atomic habts | Atomic Habits | Atomic Habits | Pass |
+| RR-84 | Partial title | Type harry pot | true | true | Pass |
+| RR-85 | Catalog save | Save predicted book with no manual author | 200 | 200 | Pass |
+| RR-86 | Cover persistence | Inspect saved cover URL | true | true | Pass |
