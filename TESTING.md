@@ -1,10 +1,10 @@
 # ReadRates deployment tests
 
 Target https://nicholasmtigre.github.io/ReadRates/  
-Executed 2026-12-22T17:58:13.985Z  
+Executed 2026-12-22T18:07:51.883Z  
 Microsoft Edge, fresh context, 390 × 844 CSS pixels. Cases run in order.
 
-75 of 75 browser and static resource checks passed. The 18 server requests are reported separately below.
+92 of 92 browser and static resource checks passed. The 22 server requests are reported separately below.
 
 GitHub Pages serves static files. The browser demo runs the account and review actions in browser storage. Python POST routes are **not deployed** here. See [local server tests](LOCAL-TESTING.md) for separate valid and invalid route checks.
 
@@ -84,7 +84,24 @@ GitHub Pages serves static files. The browser demo runs the account and review a
 | WEB-72 | Cover | Inspect loaded book cover | true | true | Pass |
 | WEB-73 | Author | Reload saved book and check automatic author | true | true | Pass |
 | WEB-74 | Saved cover | Check profile image source | true | true | Pass |
-| WEB-75 | Sign out | End current session | Sign in | Sign in | Pass |
+| WEB-75 | Browse catalog | Expand the first shelf | true | true | Pass |
+| WEB-76 | Catalog pagination | Load another page of Harry Potter matches | true | true | Pass |
+| WEB-77 | ISBN | Enter 9780441172719 | isbn | isbn | Pass |
+| WEB-78 | My Library | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| WEB-79 | Library filter | Show unrated entries | true | true | Pass |
+| WEB-80 | Library sort | Sort by title without losing entries | 2 | 2 | Pass |
+| WEB-81 | Settings | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| WEB-82 | Appearance | Choose dark | dark | dark | Pass |
+| WEB-83 | Appearance | Choose light | light | light | Pass |
+| WEB-84 | Change username | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| WEB-85 | New username | Enter invalid punctuation | false | false | Pass |
+| WEB-86 | Current password | Use incorrect password | Incorrect current password. | Incorrect current password. | Pass |
+| WEB-87 | Rename | Submit valid name and password | @ReaderANew | @ReaderANew | Pass |
+| WEB-88 | Change password | Open at 390 × 844 and measure width | 390 | 390 | Pass |
+| WEB-89 | Password length | Use three characters | false | false | Pass |
+| WEB-90 | Confirmation | Submit mismatching passwords | Passwords do not match. | Passwords do not match. | Pass |
+| WEB-91 | Account continuity | Sign in with changed credentials and check saved books | 2 | 2 | Pass |
+| WEB-92 | Sign out | End current session | Sign in | Sign in | Pass |
 
 ## Live server route checks
 
@@ -108,5 +125,9 @@ These requests target the published project root in order, sharing cookies. Expe
 | API-14 | POST /ReadRates/follow | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |
 | API-15 | POST /ReadRates/unfollow | {"target":"ReaderB"} | HTTP 200 | HTTP 405 | Blocked |
 | API-16 | POST /ReadRates/unfollow | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |
-| API-17 | POST /ReadRates/logout | {} | HTTP 200 | HTTP 405 | Blocked |
-| API-18 | POST /ReadRates/logout | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |
+| API-17 | POST /ReadRates/username | Send unique QA username and same random password | HTTP 200 | HTTP 405 | Blocked |
+| API-18 | POST /ReadRates/username | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |
+| API-19 | POST /ReadRates/password | Send current and matching new passwords | HTTP 200 | HTTP 405 | Blocked |
+| API-20 | POST /ReadRates/password | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |
+| API-21 | POST /ReadRates/logout | {} | HTTP 200 | HTTP 405 | Blocked |
+| API-22 | POST /ReadRates/logout | Send invalid JSON array [] | HTTP 400 | HTTP 405 | Blocked |

@@ -31,7 +31,7 @@ async function run(){
  }
  async function error(item,steps,expected){
  await click('[type=submit]')
- await p.waitForSelector('[role=alert]:not(:empty)')
+ await p.waitForFunction(value=>document.querySelector('[role=alert]')?.textContent===value,expected)
  check(item,steps,expected,await el('[role=alert]').textContent())
  }
  const password=require('node:crypto').randomUUID()
@@ -179,6 +179,7 @@ async function run(){
  await logout()
  await account(false,'ReaderA')
  await click('#account a')
+ await p.waitForSelector('.reader')
  check('Account isolation','Reopen original reader’s profile after removal',review,await el('article .text').textContent())
  await search('atomic habts')
  await p.waitForSelector('#matches .book')
@@ -217,7 +218,7 @@ async function run(){
  for(const data of [valid,[]]){
  const res=await p.request.post(url+route,{data})
  const expected=data===valid?200:400
- const steps=data!==valid?'Send invalid JSON array []':valid.username?'Send unique QA username and same random password':JSON.stringify(data)
+ const steps=data!==valid?'Send invalid JSON array []':valid.newPassword?'Send current and matching new passwords':valid.username?'Send unique QA username and same random password':JSON.stringify(data)
  routes.push(['API-'+(routes.length+1),'POST /ReadRates/'+route,steps,'HTTP '+expected,'HTTP '+res.status(),res.status()===expected?'Pass':'Blocked'])
  }
  }
